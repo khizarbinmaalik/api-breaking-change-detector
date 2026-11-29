@@ -96,6 +96,11 @@ router.post('/', async (req, res, next) => {
       throw err;
     }
 
+     // Save the current spec as the starting point for future comparisons (in the background)
+    createSnapshot(saved).catch((err) =>
+      console.error(`[connect] could not save the first snapshot for ${saved.fullName}:`, err.message)
+    );   
+
     // 5. Never send the stored secret back to the browser
     const result = saved.toObject();
     delete result.webhookSecret;
