@@ -29,7 +29,9 @@ export default function RepoDiffs() {
   }, [id]);
 
   const { owner, name } = splitRepo(repo ? repo.fullName : '');
-  const breakingCount = diffs.filter((d) => d.hasBreaking).length;
+  // Count the individual changes inside every update, so the totals match the "1 breaking, 0 safe" on each row
+  const breakingCount = diffs.reduce((sum, d) => sum + d.summary.breaking, 0);
+  const safeCount = diffs.reduce((sum, d) => sum + d.summary.safe, 0);
 
   return (
     <div className="page">
@@ -60,9 +62,9 @@ export default function RepoDiffs() {
           </div>
           {!loading && diffs.length > 0 && (
             <dl className="stats">
-              <div><dt>Changes</dt><dd><CountUp to={diffs.length} trigger="load" duration={1} /></dd></div>
+              <div><dt>Changes</dt><dd><CountUp to={breakingCount + safeCount} trigger="load" duration={1} /></dd></div>
               <div className="stat-breaking"><dt>Breaking</dt><dd><CountUp to={breakingCount} trigger="load" duration={1} /></dd></div>
-              <div className="stat-safe"><dt>Safe</dt><dd><CountUp to={diffs.length - breakingCount} trigger="load" duration={1} /></dd></div>
+              <div className="stat-safe"><dt>Safe</dt><dd><CountUp to={safeCount} trigger="load" duration={1} /></dd></div>
             </dl>
           )}
         </div>

@@ -130,7 +130,6 @@ export default function Dashboard() {
               return (
                 <li key={repo._id}>
                   <SpotlightCard className="repo-card" spotlightColor="#8aa2ff" intensity={0.12} spotlightSize={300}>
-                    <span className="repo-glyph" aria-hidden="true">{name.charAt(0)}</span>
                     <div className="repo-main">
                       <Link to={`/repos/${repo._id}/diffs`} className="repo-title">
                         <span className="repo-owner">{owner}/</span>
