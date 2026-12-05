@@ -4,9 +4,14 @@ import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import RepoDiffs from "./pages/RepoDiffs";
 import DiffDetail from "./pages/DiffDetail";
+import AppBackground from "./components/AppBackground";
+import { useAuth } from "./context/AuthContext";
 
 export default function App() {
+  const { user } = useAuth();
   return (
+    <>
+    {user && <AppBackground />}
     <Routes>
       <Route path="/login" element={<Login />} />
       <Route
@@ -35,5 +40,6 @@ export default function App() {
       />
       <Route path="*" element={<Navigate to="/dashboard" replace />} />
     </Routes>
+    </>
   );
 }

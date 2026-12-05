@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import api from '../api';
+import { Icon } from './Ui';
 
 export default function RepoPicker({ connectedIds, onConnected }) {
   const [githubRepos, setGithubRepos] = useState([]);
@@ -41,43 +42,58 @@ export default function RepoPicker({ connectedIds, onConnected }) {
   );
 
   return (
-    <div className="card picker">
-      <div className="field">
-        <label htmlFor="specPath">Path of the OpenAPI spec file in the repository</label>
-        <input id="specPath" value={specPath} onChange={(e) => setSpecPath(e.target.value)} />
-      </div>
-      <div className="field">
-        <label htmlFor="search">Search your repositories</label>
-        <input
-          id="search"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          placeholder="Type a repository name..."
-        />
+    <div className="panel picker">
+      <div className="picker-fields">
+        <div className="field">
+          <label htmlFor="specPath">Path of the OpenAPI spec file in the repository</label>
+          <input id="specPath" className="mono" value={specPath} onChange={(e) => setSpecPath(e.target.value)} />
+        </div>
+        <div className="field">
+          <label htmlFor="search">Search your repositories</label>
+          <div className="input-icon">
+            <Icon name="search" size={16} />
+            <input
+              id="search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Type a repository name..."
+            />
+          </div>
+        </div>
       </div>
 
-      {error && <p className="error">{error}</p>}
-      {loading && <p className="muted">Loading your GitHub repositories...</p>}
-      {!loading && visible.length === 0 && <p className="muted">No repositories to show.</p>}
+      {error && <p className="alert" role="alert">{error}</p>}
 
-      <ul className="repo-list">
-        {visible.map((repo) => (
-          <li key={repo.githubRepoId} className="repo-item">
-            <div>
-              <strong>{repo.fullName}</strong>
-              {repo.private && <span className="badge">private</span>}
-              {repo.description && <div className="muted small">{repo.description}</div>}
-            </div>
-            <button
-              className="btn"
-              disabled={connectingId !== null}
-              onClick={() => connect(repo)}
-            >
-              {connectingId === repo.githubRepoId ? 'Connecting...' : 'Connect'}
-            </button>
-          </li>
-        ))}
-      </ul>
+      {loading ? (
+        <div className="picker-list">
+          {[0, 1, 2].map((i) => <div key={i} className="skeleton skeleton-row" />)}
+        </div>
+      ) : visible.length === 0 ? (
+        <p className="muted picker-empty">No repositories to show.</p>
+      ) : (
+        <ul className="picker-list">
+          {visible.map((repo) => (
+            <li key={repo.githubRepoId} className="pick-item">
+              <div className="pick-info">
+                <div className="pick-title">
+                  <strong>{repo.fullName}</strong>
+                  {repo.private && (
+                    <span className="badge badge-muted"><Icon name="lock" size={11} />private</span>
+                  )}
+                </div>
+                {repo.description && <div className="muted small clamp">{repo.description}</div>}
+              </div>
+              <button
+                className="btn btn-primary btn-sm"
+                disabled={connectingId !== null}
+                onClick={() => connect(repo)}
+              >
+                {connectingId === repo.githubRepoId ? 'Connecting...' : 'Connect'}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }
