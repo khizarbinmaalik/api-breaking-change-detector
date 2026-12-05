@@ -19,6 +19,12 @@ const clientDist = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".
 // NEW: hosts like Render put a proxy in front of the app
 app.set("trust proxy", 1);
 
+// TEMPORARY: remove after checking
+app.use((req, res, next) => {
+  if (req.path === "/api/health") console.log("[ip-check]", { ip: req.ip, forwarded: req.headers["x-forwarded-for"] });
+  next();
+});
+
 // CHANGED: same defaults as before, but GitHub avatars are allowed as images
 app.use(
   helmet({
