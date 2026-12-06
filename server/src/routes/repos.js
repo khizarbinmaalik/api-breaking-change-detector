@@ -12,6 +12,14 @@ import { createChangelogForDiff } from '../services/diffs.js';
 
 const router = express.Router();
 
+const OBJECT_ID = /^[0-9a-fA-F]{24}$/;
+router.param('id', (req, res, next, value) =>
+  OBJECT_ID.test(value) ? next() : res.status(404).json({ message: 'Repository not found' })
+);
+router.param('diffId', (req, res, next, value) =>
+  OBJECT_ID.test(value) ? next() : res.status(404).json({ message: 'Diff not found' })
+);
+
 // Every route in this file needs a logged-in user
 router.use(requireAuth);
 
