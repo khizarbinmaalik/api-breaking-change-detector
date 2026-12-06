@@ -28,7 +28,7 @@ export async function createRepoWebhook(octokit, owner, repoName) {
       content_type: "json",
       secret,
     },
-    events: ["push"],
+    events: ["push", 'pull_request'],
     active: true,
   });
 
