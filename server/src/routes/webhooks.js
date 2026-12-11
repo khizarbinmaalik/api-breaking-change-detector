@@ -3,6 +3,8 @@ import crypto from "crypto";
 import Repository from "../models/Repository.js";
 import { decrypt } from "../utils/crypto.js";
 import { createSnapshot } from "../services/snapshots.js";
+import { getOctokitForUser } from "../services/github.js";
+import { reportOnPullRequest } from "../services/prComment.js";
 
 const router = Router();
 
@@ -21,6 +23,20 @@ function specFileChanged(payload, specFilePath) {
   if (commits.length >= 20) return true;
   return commits.some((c) => [...c.added, ...c.modified].includes(specFilePath),
   );
+}
+
+// Run jobs for the same pull request one at a time, so two quick events can't post two comments
+const prQueues = new Map();
+
+function queuePerPr(key, task) {
+  const job = (prQueues.get(key) || Promise.resolve()).then(task);
+  const tail = job
+    .catch(() => {})
+    .finally(() => {
+      if (prQueues.get(key) === tail) prQueues.delete(key);
+    });
+  prQueues.set(key, tail);
+  return job;
 }
 
 router.post("/github", async (req, res, next) => {
@@ -73,6 +89,30 @@ router.post("/github", async (req, res, next) => {
           console.error(`[webhook] snapshot failed for ${repo.fullName} (${err.status || 'no status'}):`, err.message)
         );
         return;
+    }
+
+    if (event === "pull_request") {
+      const { action, pull_request: pr } = req.body;
+
+      // Only these actions can change what the PR contains
+      if (!["opened", "synchronize", "reopened"].includes(action)) {
+        return res.status(200).json({ message: "Ignored: pull request action" });
+      }
+
+      // Reply fast, then do the slow work in the background
+      res.status(202).json({ message: "Pull request check queued" });
+
+      queuePerPr(`${repo.fullName}#${pr.number}`, async () => {
+        const octokit = await getOctokitForUser(repo.user); // check this field name
+        return reportOnPullRequest(octokit, repo, pr);
+      })
+        .then((r) =>
+          console.log(`[webhook] PR #${pr.number} on ${repo.fullName}: ${r.action} ${r.reason ?? ""}`)
+        )
+        .catch((err) =>
+          console.error(`[webhook] PR #${pr.number} failed for ${repo.fullName} (${err.status || "no status"}):`, err.message)
+        );
+      return;
     }
     return res.status(200).json({ message: "Event ignored" });
   } catch (err) {
