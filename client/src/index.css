@@ -224,12 +224,6 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 50; pointer-event
 
 /* login: fanned example cards + animated-border button */
 .login-cta { font: 600 1.05rem var(--font-body); padding: 0.95rem 1.7rem; }
-.fan { position: relative; margin-top: 3.25rem; width: min(520px, 92vw); height: 150px; }
-.fan-card { position: absolute; left: 0; right: 0; display: flex; align-items: center; gap: 0.8rem; flex-wrap: wrap; justify-content: center; padding: 0.85rem 1.1rem; border-radius: 14px; background: rgba(14, 20, 34, 0.78); border: 1px solid var(--line-strong); backdrop-filter: blur(10px); box-shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.9); }
-.fan-main { top: 34px; z-index: 3; }
-.fan-left { top: 6px; z-index: 1; transform: rotate(-3.5deg) translateX(-26px) scale(0.96); opacity: 0.7; }
-.fan-right { top: 62px; z-index: 2; transform: rotate(3deg) translateX(26px) scale(0.96); opacity: 0.8; }
-.login-caption { margin-top: 1rem; }
 .login-sample-text { color: var(--muted); font-size: 0.88rem; }
 
 /* dashboard hero: aurora glow behind the greeting */
@@ -255,4 +249,29 @@ body::after { content: ''; position: fixed; inset: 0; z-index: 50; pointer-event
 .spotlight-card.verdict.is-safe::before { background: linear-gradient(90deg, var(--safe), transparent 70%); opacity: 0.7; height: 4px; }
 .counts dd { font-size: 4rem; letter-spacing: -0.05em; }
 table.changes tr.row-breaking td:first-child { box-shadow: inset 3px 0 0 var(--breaking); }
-@media (max-width: 680px) { .fan-left, .fan-right { transform: none; opacity: 0.5; } }
+
+/* login: example deck. Idle = fanned stack of 3, hover or tap = all 5 spring out into a list */
+.login-caption { display: flex; align-items: center; justify-content: center; gap: 0.7rem; flex-wrap: wrap; margin: 2.75rem 0 1.1rem; font-size: 0.82rem; color: var(--muted); }
+.hint { padding: 0.12rem 0.6rem; border-radius: 999px; font-size: 0.74rem; font-weight: 600; color: var(--accent-hover); background: rgba(111, 140, 255, 0.14); border: 1px solid rgba(111, 140, 255, 0.35); }
+.fan { --step: 60px; --px: 0; --py: 0; position: relative; width: min(600px, 92vw); height: calc(var(--step) * 4 + 64px); perspective: 900px; pointer-events: none; }
+.fan-deck { position: absolute; inset: 0; transform: rotateX(calc(var(--py) * -5deg)) rotateY(calc(var(--px) * 6deg)); transition: transform 0.3s ease-out; }
+.fan-card { --spring: cubic-bezier(0.34, 1.56, 0.64, 1); position: absolute; left: 0; right: 0; top: 46px; z-index: calc(10 - var(--i)); display: flex; align-items: center; gap: 0.9rem; min-height: 52px; padding: 0.55rem 1.1rem 0.55rem 1.2rem; text-align: left; border-radius: 16px; background: linear-gradient(135deg, rgba(24, 32, 54, 0.92), rgba(14, 20, 34, 0.92)); border: 1px solid var(--line-strong); backdrop-filter: blur(10px); pointer-events: auto; cursor: default; translate: calc(var(--px) * (5 - var(--i)) * 4px) 0; box-shadow: inset 3px 0 0 var(--safe), 0 18px 40px -20px rgba(0, 0, 0, 0.9); transition: top 0.65s var(--spring), transform 0.65s var(--spring), opacity 0.35s, border-color 0.2s, translate 0.3s ease-out; transition-delay: calc(var(--i) * 45ms); }
+.fan-card[data-sev='breaking'] { box-shadow: inset 3px 0 0 var(--breaking), 0 18px 40px -20px rgba(0, 0, 0, 0.9); }
+.fan-card::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 0.25s; background: radial-gradient(170px circle at var(--gx, 50%) var(--gy, 50%), rgba(138, 162, 255, 0.2), transparent 70%); }
+.fan-card::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 12px; } /* bridges the gap so the pointer never "leaves" between cards */
+.fan-card:hover::before { opacity: 1; }
+.fan-card .endpoint { flex: 0 0 auto; min-width: 12.5rem; }
+.fan-text { flex: 1; min-width: 0; text-align: right; font-size: 0.85rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fan-card:nth-child(1) { z-index: 5; }
+.fan-card:nth-child(2) { top: 0; z-index: 4; transform: rotate(-3.5deg) translateX(-26px) scale(0.96); opacity: 0.75; }
+.fan-card:nth-child(3) { top: 92px; z-index: 3; transform: rotate(3deg) translateX(26px) scale(0.96); opacity: 0.85; }
+.fan-card:nth-child(n+4) { z-index: 1; transform: scale(0.88); opacity: 0; pointer-events: none; }
+.fan.is-open .fan-card { top: calc(var(--i) * var(--step)); transform: none; opacity: 1; pointer-events: auto; z-index: calc(10 - var(--i)); }
+.fan.is-open .fan-card:hover { transform: scale(1.025); border-color: var(--accent); transition-delay: 0s; }
+@media (max-width: 680px) {
+  .fan { --step: 92px; }
+  .fan-card { flex-wrap: wrap; row-gap: 0.35rem; }
+  .fan-card .endpoint { min-width: 0; }
+  .fan-text { flex-basis: 100%; text-align: left; white-space: normal; }
+}
+@media (prefers-reduced-motion: reduce) { .fan-deck { transform: none; } .fan-card { translate: none; } }
